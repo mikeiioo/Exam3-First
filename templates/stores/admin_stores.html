@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Manage Stores</h2>
+<p><a href="{% url 'add_store' %}">Add New Store</a></p>
+<table>
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Address</th>
+            <th>Accepts SNAP</th>
+            <th>Accepts WIC</th>
+            <th>Accepts EBT Cash</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for store in stores %}
+        <tr>
+            <td>{{ store.name }}</td>
+            <td>{{ store.address }}</td>
+            <td>{{ store.accepts_snap|yesno:"Yes,No" }}</td>
+            <td>{{ store.accepts_wic|yesno:"Yes,No" }}</td>
+            <td>{{ store.accepts_ebt_cash|yesno:"Yes,No" }}</td>
+            <td>
+                <a href="{% url 'update_store' store.id %}">Update</a> |
+                <a href="{% url 'delete_store' store.id %}">Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+

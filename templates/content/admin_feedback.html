@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Manage Feedback</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Type</th>
+            <th>User</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for feedback in feedbacks %}
+        <tr>
+            <td>{{ feedback.get_feedback_type_display }}</td>
+            <td>{{ feedback.user.username|default:"Anonymous" }}</td>
+            <td>{{ feedback.description|truncatewords:20 }}</td>
+            <td>{{ feedback.get_status_display }}</td>
+            <td>{{ feedback.created_at|date:"Y-m-d H:i" }}</td>
+            <td><a href="{% url 'update_feedback' feedback.id %}">Update</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">No feedback available</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<p><a href="{% url 'admin_dashboard' %}">Back to Admin Dashboard</a></p>
+{% endblock %}
+

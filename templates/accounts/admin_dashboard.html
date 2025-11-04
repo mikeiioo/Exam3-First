@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Admin Dashboard</h2>
+
+<h3>Metrics</h3>
+<table>
+    <tr>
+        <th>Total Registered Users</th>
+        <td>{{ total_users }}</td>
+    </tr>
+    <tr>
+        <th>Total Stores</th>
+        <td>{{ total_stores }}</td>
+    </tr>
+    <tr>
+        <th>Total Benefits</th>
+        <td>{{ total_benefits }}</td>
+    </tr>
+    <tr>
+        <th>Active Benefits</th>
+        <td>{{ active_benefits }}</td>
+    </tr>
+</table>
+
+<h3>Benefit Distribution</h3>
+<table>
+    <tr>
+        <th>SNAP</th>
+        <td>{{ snap_count }}</td>
+    </tr>
+    <tr>
+        <th>WIC</th>
+        <td>{{ wic_count }}</td>
+    </tr>
+    <tr>
+        <th>EBT Cash</th>
+        <td>{{ ebt_cash_count }}</td>
+    </tr>
+</table>
+
+<h3>Analytics</h3>
+<ul>
+    <li><a href="{% url 'usage_metrics' %}">EBT Usage Metrics by Area</a></li>
+    <li><a href="{% url 'program_participation' %}">Program Participation</a></li>
+    <li><a href="{% url 'program_effectiveness' %}">Program Effectiveness</a></li>
+</ul>
+
+<h3>Content Management</h3>
+<ul>
+    <li><a href="{% url 'admin_content' %}">Manage Educational Content</a></li>
+    <li><a href="{% url 'admin_feedback' %}">Manage Feedback</a></li>
+</ul>
+
+<h3>Quick Actions</h3>
+<ul>
+    <li><a href="{% url 'admin_stores' %}">Manage Stores</a></li>
+    <li><a href="{% url 'admin_benefits' %}">Manage Benefits</a></li>
+</ul>
+{% endblock %}
+

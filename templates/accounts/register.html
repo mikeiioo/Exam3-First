@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Register</h2>
+<form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+        <label>Username:</label>
+        <input type="text" name="username" required>
+    </div>
+    <div class="form-group">
+        <label>Email:</label>
+        <input type="email" name="email" required>
+    </div>
+    <div class="form-group">
+        <label>Password:</label>
+        <input type="password" name="password1" required>
+    </div>
+    <div class="form-group">
+        <label>Confirm Password:</label>
+        <input type="password" name="password2" required>
+    </div>
+    <div class="form-group">
+        <label>Zip Code:</label>
+        <input type="text" name="zip_code" maxlength="10">
+    </div>
+    <div class="form-group">
+        <label>County:</label>
+        <input type="text" name="county" maxlength="100">
+    </div>
+    <div class="form-group">
+        <label>
+            <input type="checkbox" name="is_admin"> Register as Admin
+        </label>
+    </div>
+    <button type="submit">Register</button>
+</form>
+{% endblock %}
+

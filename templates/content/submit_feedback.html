@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Submit Feedback</h2>
+<form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+        <label>Feedback Type:</label>
+        <select name="feedback_type" required>
+            <option value="INACCURATE_DATA">Inaccurate Data</option>
+            <option value="MISSING_VENDOR">Missing Vendor</option>
+            <option value="APP_ISSUE">App Issue</option>
+            <option value="SUGGESTION">Suggestion</option>
+            <option value="OTHER">Other</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Description:</label>
+        <textarea name="description" rows="10" required></textarea>
+    </div>
+    <button type="submit">Submit Feedback</button>
+</form>
+{% endblock %}
+

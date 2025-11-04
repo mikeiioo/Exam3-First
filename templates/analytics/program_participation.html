@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Program Participation Demographics</h2>
+
+<h3>Summary</h3>
+<table>
+    <tr>
+        <th>Total Applicants</th>
+        <td>{{ total_applicants }}</td>
+    </tr>
+    <tr>
+        <th>Average Age</th>
+        <td>{{ avg_age }}</td>
+    </tr>
+    <tr>
+        <th>Average Monthly Income</th>
+        <td>${{ avg_income }}</td>
+    </tr>
+    <tr>
+        <th>Average Household Size</th>
+        <td>{{ avg_household }}</td>
+    </tr>
+</table>
+
+<h3>Age Distribution</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Age Range</th>
+            <th>Count</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for range in age_ranges %}
+        <tr>
+            <td>{{ range.label }}</td>
+            <td>{{ range.count }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Income Distribution</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Income Range</th>
+            <th>Count</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for range in income_ranges %}
+        <tr>
+            <td>{{ range.label }}</td>
+            <td>{{ range.count }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Household Size Distribution</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Household Size</th>
+            <th>Count</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for size in household_sizes %}
+        <tr>
+            <td>{{ size.household_size }}</td>
+            <td>{{ size.count }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="2">No data available</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<p><a href="{% url 'admin_dashboard' %}">Back to Admin Dashboard</a></p>
+{% endblock %}
+

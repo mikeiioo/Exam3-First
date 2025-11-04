@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Dashboard</h2>
+<p>Welcome, {{ user.username }}!</p>
+
+{% if quiz %}
+    <h3>Latest Eligibility Results</h3>
+    <p>SNAP Eligible: {{ quiz.snap_eligible|yesno:"Yes,No" }}</p>
+    <p>WIC Eligible: {{ quiz.wic_eligible|yesno:"Yes,No" }}</p>
+    <p>EBT Cash Eligible: {{ quiz.ebt_cash_eligible|yesno:"Yes,No" }}</p>
+{% else %}
+    <p><a href="{% url 'eligibility_quiz' %}">Take Eligibility Quiz</a></p>
+{% endif %}
+
+<h3>Quick Links</h3>
+<ul>
+    <li><a href="{% url 'eligibility_quiz' %}">Eligibility Quiz</a></li>
+    <li><a href="{% url 'benefit_list' %}">My Benefits</a></li>
+    <li><a href="{% url 'map' %}">Find Stores</a></li>
+</ul>
+{% endblock %}
+

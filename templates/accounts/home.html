@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Eat-EBT</h1>
+<p>Food assistance eligibility and benefits management</p>
+{% if not user.is_authenticated %}
+    <p><a href="{% url 'register' %}">Register</a> or <a href="{% url 'login' %}">Login</a></p>
+{% endif %}
+{% endblock %}
+

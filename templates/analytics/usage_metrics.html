@@ -1,0 +1,294 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>EBT Usage Metrics by Area</h2>
+
+<form method="get" style="margin-bottom: 20px;">
+    <div class="form-group">
+        <label>Filter by Zip Code:</label>
+        <input type="text" name="zip_code" value="{{ selected_zip }}" placeholder="Enter zip code">
+    </div>
+    <div class="form-group">
+        <label>Filter by County:</label>
+        <input type="text" name="county" value="{{ selected_county }}" placeholder="Enter county">
+    </div>
+    <button type="submit">Filter</button>
+    <a href="{% url 'usage_metrics' %}">Clear</a>
+</form>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+    <div>
+        <h3>Usage by Zip Code (Top 10)</h3>
+        <canvas id="zipChart" style="max-height: 400px;"></canvas>
+    </div>
+    <div>
+        <h3>Usage by County (Top 10)</h3>
+        <canvas id="countyChart" style="max-height: 400px;"></canvas>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+    <div>
+        <h3>Benefit Type Distribution</h3>
+        <canvas id="benefitTypeChart" style="max-height: 400px;"></canvas>
+    </div>
+    <div>
+        <h3>Benefit Type by County</h3>
+        <canvas id="benefitCountyChart" style="max-height: 400px;"></canvas>
+    </div>
+</div>
+
+<h3>Usage by Zip Code</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Zip Code</th>
+            <th>Total Benefits</th>
+            <th>Total Balance</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in by_zip %}
+        <tr>
+            <td>{{ item.zip_code }}</td>
+            <td>{{ item.count }}</td>
+            <td>${{ item.total_balance|default:0 }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3">No data available</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Usage by County</h3>
+<table>
+    <thead>
+        <tr>
+            <th>County</th>
+            <th>Total Benefits</th>
+            <th>Total Balance</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in by_county %}
+        <tr>
+            <td>{{ item.county }}</td>
+            <td>{{ item.count }}</td>
+            <td>${{ item.total_balance|default:0 }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3">No data available</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Usage by Benefit Type and Zip Code</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Benefit Type</th>
+            <th>Zip Code</th>
+            <th>Count</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in by_type_zip %}
+        <tr>
+            <td>{{ item.benefit_type }}</td>
+            <td>{{ item.zip_code }}</td>
+            <td>{{ item.count }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3">No data available</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>Usage by Benefit Type and County</h3>
+<table>
+    <thead>
+        <tr>
+            <th>Benefit Type</th>
+            <th>County</th>
+            <th>Count</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in by_type_county %}
+        <tr>
+            <td>{{ item.benefit_type }}</td>
+            <td>{{ item.county }}</td>
+            <td>{{ item.count }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3">No data available</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<p><a href="{% url 'admin_dashboard' %}">Back to Admin Dashboard</a></p>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    const zipData = [
+        {% for item in by_zip %}
+        {% if forloop.counter <= 10 %}
+        {zip: '{{ item.zip_code }}', count: {{ item.count }}, balance: {{ item.total_balance|default:0 }}},
+        {% endif %}
+        {% endfor %}
+    ];
+    
+    const countyData = [
+        {% for item in by_county %}
+        {% if forloop.counter <= 10 %}
+        {county: '{{ item.county }}', count: {{ item.count }}, balance: {{ item.total_balance|default:0 }}},
+        {% endif %}
+        {% endfor %}
+    ];
+    
+    const benefitTypeData = [
+        {% for item in by_benefit_type %}
+        {type: '{{ item.benefit_type }}', count: {{ item.count }}},
+        {% endfor %}
+    ];
+    
+    const benefitCountyData = {};
+    {% for item in by_type_county %}
+    if (!benefitCountyData['{{ item.county }}']) {
+        benefitCountyData['{{ item.county }}'] = {SNAP: 0, WIC: 0, EBT_CASH: 0};
+    }
+    benefitCountyData['{{ item.county }}']['{{ item.benefit_type }}'] = {{ item.count }};
+    {% endfor %}
+    
+    const topCounties = Object.keys(benefitCountyData).slice(0, 10);
+    
+    const zipLabels = zipData.map(d => d.zip);
+    const zipCounts = zipData.map(d => d.count);
+    
+    const countyLabels = countyData.map(d => d.county);
+    const countyCounts = countyData.map(d => d.count);
+    
+    const benefitLabels = benefitTypeData.map(d => d.type);
+    const benefitCounts = benefitTypeData.map(d => d.count);
+    
+    const benefitCountyLabels = topCounties;
+    const benefitCountySNAP = topCounties.map(c => benefitCountyData[c]?.SNAP || 0);
+    const benefitCountyWIC = topCounties.map(c => benefitCountyData[c]?.WIC || 0);
+    const benefitCountyEBT = topCounties.map(c => benefitCountyData[c]?.EBT_CASH || 0);
+    
+    new Chart(document.getElementById('zipChart'), {
+        type: 'bar',
+        data: {
+            labels: zipLabels,
+            datasets: [{
+                label: 'Number of Benefits',
+                data: zipCounts,
+                backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    
+    new Chart(document.getElementById('countyChart'), {
+        type: 'bar',
+        data: {
+            labels: countyLabels,
+            datasets: [{
+                label: 'Number of Benefits',
+                data: countyCounts,
+                backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                borderColor: 'rgba(75, 192, 192, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+    
+    new Chart(document.getElementById('benefitTypeChart'), {
+        type: 'doughnut',
+        data: {
+            labels: benefitLabels,
+            datasets: [{
+                data: benefitCounts,
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.6)',
+                    'rgba(54, 162, 235, 0.6)',
+                    'rgba(255, 206, 86, 0.6)'
+                ],
+                borderColor: [
+                    'rgba(255, 99, 132, 1)',
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(255, 206, 86, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true
+        }
+    });
+    
+    new Chart(document.getElementById('benefitCountyChart'), {
+        type: 'bar',
+        data: {
+            labels: benefitCountyLabels,
+            datasets: [
+                {
+                    label: 'SNAP',
+                    data: benefitCountySNAP,
+                    backgroundColor: 'rgba(255, 99, 132, 0.6)',
+                    borderColor: 'rgba(255, 99, 132, 1)',
+                    borderWidth: 1
+                },
+                {
+                    label: 'WIC',
+                    data: benefitCountyWIC,
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                },
+                {
+                    label: 'EBT Cash',
+                    data: benefitCountyEBT,
+                    backgroundColor: 'rgba(255, 206, 86, 0.6)',
+                    borderColor: 'rgba(255, 206, 86, 1)',
+                    borderWidth: 1
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            scales: {
+                x: {
+                    stacked: true
+                },
+                y: {
+                    stacked: true,
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
+

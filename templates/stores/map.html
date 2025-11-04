@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<h2>Find Stores</h2>
+<div id="map" style="height: 500px; width: 100%;"></div>
+
+<script>
+    function initMap() {
+        const map = new google.maps.Map(document.getElementById('map'), {
+            zoom: 10,
+            center: { lat: 33.7490, lng: -84.3880 }
+        });
+
+        fetch('{% url "store_json" %}')
+            .then(response => response.json())
+            .then(data => {
+                data.stores.forEach(store => {
+                    const marker = new google.maps.Marker({
+                        position: { lat: store.lat, lng: store.lng },
+                        map: map,
+                        title: store.name
+                    });
+
+                    const infoWindow = new google.maps.InfoWindow({
+                        content: `
+                            <h3>${store.name}</h3>
+                            <p>${store.address}</p>
+                            <p>SNAP: ${store.accepts_snap ? 'Yes' : 'No'}</p>
+                            <p>WIC: ${store.accepts_wic ? 'Yes' : 'No'}</p>
+                            <p>EBT Cash: ${store.accepts_ebt_cash ? 'Yes' : 'No'}</p>
+                        `
+                    });
+
+                    marker.addListener('click', () => {
+                        infoWindow.open(map, marker);
+                    });
+                });
+            });
+    }
+</script>
+<script src="https://maps.googleapis.com/maps/api/js?key={{ GOOGLE_MAPS_API_KEY }}&callback=initMap" async defer></script>
+{% endblock %}
+

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Update Feedback</h2>
+
+<div style="margin-bottom: 20px;">
+    <p><strong>Type:</strong> {{ feedback.get_feedback_type_display }}</p>
+    <p><strong>User:</strong> {{ feedback.user.username|default:"Anonymous" }}</p>
+    <p><strong>Description:</strong></p>
+    <div style="border: 1px solid #ddd; padding: 10px; margin: 10px 0;">
+        {{ feedback.description|linebreaks }}
+    </div>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+        <label>Status:</label>
+        <select name="status">
+            <option value="NEW" {% if feedback.status == 'NEW' %}selected{% endif %}>New</option>
+            <option value="IN_PROGRESS" {% if feedback.status == 'IN_PROGRESS' %}selected{% endif %}>In Progress</option>
+            <option value="RESOLVED" {% if feedback.status == 'RESOLVED' %}selected{% endif %}>Resolved</option>
+            <option value="CLOSED" {% if feedback.status == 'CLOSED' %}selected{% endif %}>Closed</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Admin Notes:</label>
+        <textarea name="admin_notes" rows="5">{{ feedback.admin_notes }}</textarea>
+    </div>
+    <button type="submit">Update</button>
+</form>
+
+<p><a href="{% url 'admin_feedback' %}">Back to Feedback List</a></p>
+{% endblock %}
+

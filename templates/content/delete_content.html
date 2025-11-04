@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Delete Educational Content</h2>
+<p>Are you sure you want to delete "{{ content.title }}"?</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Delete</button>
+    <a href="{% url 'admin_content' %}">Cancel</a>
+</form>
+{% endblock %}
+

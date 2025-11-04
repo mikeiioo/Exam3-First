@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Eligibility Results</h2>
+<h3>SNAP: {{ quiz.snap_eligible|yesno:"Eligible,Not Eligible" }}</h3>
+<h3>WIC: {{ quiz.wic_eligible|yesno:"Eligible,Not Eligible" }}</h3>
+<h3>EBT Cash: {{ quiz.ebt_cash_eligible|yesno:"Eligible,Not Eligible" }}</h3>
+
+{% if quiz.snap_eligible %}
+    <p><a href="{% url 'apply_benefit' 'SNAP' %}">Apply for SNAP</a></p>
+{% endif %}
+{% if quiz.wic_eligible %}
+    <p><a href="{% url 'apply_benefit' 'WIC' %}">Apply for WIC</a></p>
+{% endif %}
+{% if quiz.ebt_cash_eligible %}
+    <p><a href="{% url 'apply_benefit' 'EBT_CASH' %}">Apply for EBT Cash</a></p>
+{% endif %}
+
+<p><a href="{% url 'dashboard' %}">Back to Dashboard</a></p>
+{% endblock %}
+

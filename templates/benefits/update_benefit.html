@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Update Benefit</h2>
+<form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+        <label>User:</label>
+        <input type="text" value="{{ benefit.user.username }}" disabled>
+    </div>
+    <div class="form-group">
+        <label>Type:</label>
+        <input type="text" value="{{ benefit.get_benefit_type_display }}" disabled>
+    </div>
+    <div class="form-group">
+        <label>Balance:</label>
+        <input type="number" name="balance" value="{{ benefit.balance }}" step="0.01" required>
+    </div>
+    <div class="form-group">
+        <label>Status:</label>
+        <select name="status">
+            <option value="PENDING" {% if benefit.status == 'PENDING' %}selected{% endif %}>Pending</option>
+            <option value="ACTIVE" {% if benefit.status == 'ACTIVE' %}selected{% endif %}>Active</option>
+            <option value="SUSPENDED" {% if benefit.status == 'SUSPENDED' %}selected{% endif %}>Suspended</option>
+            <option value="EXPIRED" {% if benefit.status == 'EXPIRED' %}selected{% endif %}>Expired</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Zip Code:</label>
+        <input type="text" name="zip_code" value="{{ benefit.zip_code }}" maxlength="10">
+    </div>
+    <div class="form-group">
+        <label>County:</label>
+        <input type="text" name="county" value="{{ benefit.county }}" maxlength="100">
+    </div>
+    <button type="submit">Update</button>
+</form>
+{% endblock %}
+

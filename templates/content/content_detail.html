@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>{{ content.title }}</h2>
+<p><strong>Category:</strong> {{ content.get_category_display }}</p>
+<p><strong>Published:</strong> {{ content.created_at|date:"Y-m-d" }}</p>
+
+<div style="margin: 20px 0;">
+    {{ content.content|linebreaks }}
+</div>
+
+{% if content.file %}
+<p><a href="{{ content.file.url }}" target="_blank">Download File</a></p>
+{% endif %}
+
+<p><a href="{% url 'content_list' %}">Back to Resources</a></p>
+{% endblock %}
+

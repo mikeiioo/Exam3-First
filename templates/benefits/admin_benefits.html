@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Manage Benefits</h2>
+<table>
+    <thead>
+        <tr>
+            <th>User</th>
+            <th>Type</th>
+            <th>Balance</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for benefit in benefits %}
+        <tr>
+            <td>{{ benefit.user.username }}</td>
+            <td>{{ benefit.get_benefit_type_display }}</td>
+            <td>${{ benefit.balance }}</td>
+            <td>{{ benefit.get_status_display }}</td>
+            <td><a href="{% url 'update_benefit' benefit.id %}">Update</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+
